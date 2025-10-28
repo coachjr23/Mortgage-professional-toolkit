@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mortgage Professional Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .container {
+            max-width: 768px;
+            margin: auto;
+            padding: 1rem;
+        }
+        /* Custom styling for a professional look */
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .btn-primary {
+            background-color: #007bff; /* Primary Blue */
+            color: white;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .btn-primary:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+        .btn-primary:disabled {
+            background-color: #90c6ff;
+            cursor: not-allowed;
+        }
+        .disclaimer-box {
+            border-left: 4px solid #f97316; /* Orange border for warning/compliance */
+            background-color: #fffbeb;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            color: #9a3412;
+            margin-bottom: 1.5rem;
+        }
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 4px solid #007bff;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .tab-button {
+            padding: 0.75rem 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            border-radius: 8px 8px 0 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            flex-grow: 1; /* Ensure tabs share space equally */
+        }
+        .tab-button.active {
+            color: #007bff;
+            border-bottom-color: #007bff;
+            background-color: white;
+        }
+        .social-link {
+            transition: color 0.2s;
+        }
+        .social-link:hover {
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="text-3xl font-bold text-center text-gray-800 mt-4 mb-2">
+        Mortgage Professional Toolkit
+    </h1>
+    <p class="text-center text-gray-500 mb-6">
+        Context-aware Q&A, Rate Insights, and powerful calculators.
+    </p>
+
+    <!-- 1. Compliance Disclaimer Section -->
+    <div class="disclaimer-box">
+        <p class="font-bold text-lg mb-2">Compliance Disclaimer</p>
+        <p>
+            This tool provides general, non-binding information based on publicly available agency and industry data. **Rate estimates are NOT offers or commitments** and are subject to change. Consult directly with a licensed loan officer for personalized scenarios, accurate rates, and formal commitments.
+        </p>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="flex border-b border-gray-200 mb-4 bg-gray-100 rounded-t-lg">
+        <button class="tab-button active" onclick="showTab('qa-engine')">Q&A Engine</button>
+        <button class="tab-button" onclick="showTab('rate-insights')">Rate Insights & LLPAs</button>
+        <button class="tab-button" onclick="showTab('calculators')">Calculators</button>
+    </div>
+
+    <!-- --- Q&A Engine Tab Content --- -->
+    <div id="qa-engine" class="tab-content">
+        <!-- Qualifying Info -->
+        <div class="card mb-4 bg-blue-50 border-blue-200">
+            <h2 class="text-lg font-semibold text-blue-800 mb-3">1. Tell Me About Your Scenario (Required)</h2>
+            <p id="qa-qualifier-error" class="text-red-500 text-sm mb-3 hidden">Please fill all three fields before asking a question.</p>
+            <div class="space-y-3">
+                <!-- First-Time Homebuyer -->
+                <div class="flex flex-col">
+                    <label class="font-medium text-gray-700">First-Time Homebuyer?</label>
+                    <select id="qa-ftb" required onchange="checkQualifiers('guideline')" class="p-2 border rounded-lg bg-white">
+                        <option value="">-- Select --</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+                <!-- Occupancy -->
+                <div class="flex flex-col">
+                    <label class="font-medium text-gray-700">Subject Property Occupancy:</label>
+                    <select id="qa-occupancy" required onchange="checkQualifiers('guideline')" class="p-2 border rounded-lg bg-white">
+                        <option value="">-- Select --</option>
+                        <option value="Primary Residence">Primary Residence</option>
+                        <option value="Second Home">Second Home</option>
+                        <option value="Investment Property">Investment Property</option>
+                    </select>
+                </div>
+                <!-- Purpose -->
+                <div class="flex flex-col">
+                    <label class="font-medium text-gray-700">Transaction Purpose:</label>
+                    <select id="qa-purpose" required onchange="checkQualifiers('guideline')" class="p-2 border rounded-lg bg-white">
+                        <option value="">-- Select --</option>
+                        <option value="Purchase">Purchase</option>
+                        <option value="Refinance">Refinance</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conversation Starters -->
+        <div class="card mb-4">
+            <h2 class="text-lg font-semibold text-gray-700 mb-3">2. Quick Guideline Questions</h2>
+            <div class="flex flex-wrap gap-2">
+                <button class="prompt-btn text-sm bg-gray-100 text-gray-700 py-2 px-3 rounded-full hover:bg-gray-200 transition" data-prompt="What are the current down payment requirements for a Conventional loan?">
+                    Conventional Down Payment?
+                </button>
+                <button class="prompt-btn text-sm bg-gray-100 text-gray-700 py-2 px-3 rounded-full hover:bg-gray-200 transition" data-prompt="What is the maximum debt-to-income (DTI) ratio allowed for an FHA loan?">
+                    FHA DTI Limit?
+                </button>
+                <button class="prompt-btn text-sm bg-gray-100 text-gray-700 py-2 px-3 rounded-full hover:bg-gray-200 transition" data-prompt="How do VA loans work, and what are the eligibility requirements?">
+                    VA Loan Eligibility?
+                </button>
+                <button class="prompt-btn text-sm bg-gray-100 text-gray-700 py-2 px-3 rounded-full hover:bg-gray-200 transition" data-prompt="What is the official minimum credit score for a USDA loan?">
+                    USDA Credit Score?
+                </button>
+            </div>
+        </div>
+
+        <!-- Q&A Input Card -->
+        <div id="qa-input-card" class="card">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">3. Ask Your Context-Aware Question</h2>
+            <textarea id="question-input" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 mb-4" placeholder="e.g., Based on my answers above, what is the max DTI for a conventional loan?" disabled></textarea>
+            
+            <button id="ask-button" onclick="askLoanOfficer('guideline')" class="w-full btn-primary py-3 rounded-lg font-semibold flex items-center justify-center" disabled>
+                <span id="button-text-guideline">Ask the Loan Gem</span>
+                <div id="loading-spinner-guideline" class="loader ml-3 hidden"></div>
+            </button>
+            <p id="auth-status" class="text-center text-sm mt-2 text-red-500"></p>
+        </div>
+
+        <!-- Response and Lead Gen Output Card -->
+        <div id="response-card-guideline" class="card hidden">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">The Loan Gem's Answer</h2>
+            <div id="response-output-guideline" class="text-gray-700 leading-relaxed mb-4 p-3 border border-gray-100 rounded-lg bg-gray-50">
+                <!-- Answer will be inserted here -->
+            </div>
+
+            <div id="sources-output-guideline" class="mt-4 pt-4 border-t border-gray-200">
+                <h3 class="text-sm font-semibold text-gray-600 mb-2">Sources (Official Agency Guidelines)</h3>
+                <ul id="source-list-guideline" class="list-disc pl-5 text-sm text-blue-700 space-y-1">
+                    <!-- Sources will be inserted here -->
+                </ul>
+                <p id="no-source-text-guideline" class="text-sm text-gray-500 hidden">No external sources were needed for this answer.</p>
+            </div>
+
+            <!-- Soft Lead Capture Form -->
+            <div id="lead-form-section-guideline" class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg text-gray-700">
+                <h3 class="text-lg font-bold text-blue-800 mb-3">Ready for a Personalized Review?</h3>
+                <p class="mb-4 text-sm">Get real-world numbers and a customized strategy. I'll reach out!</p>
+                <div class="space-y-3">
+                    <label class="block">Email (Required): <input type="email" id="lead-email-guideline" required class="w-full p-2 border rounded-lg"></label>
+                    <label class="block">Name (Optional): <input type="text" id="lead-name-guideline" class="w-full p-2 border rounded-lg"></label>
+                    <label class="block">Best time to chat (Optional): <input type="text" id="lead-time-guideline" placeholder="e.g., Tuesday evening" class="w-full p-2 border rounded-lg"></label>
+                </div>
+                <button id="submit-lead-btn-guideline" onclick="submitLeadForm('guideline')" class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition duration-300 mt-4">
+                    Send My Details
+                </button>
+                <p id="lead-message-guideline" class="text-center text-sm mt-2 hidden"></p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- --- Rate Insights Tab Content --- -->
+    <div id="rate-insights" class="tab-content hidden">
+        <!-- Qualifying Info -->
+        <div class="card mb-4 bg-blue-50 border-blue-200">
+            <h2 class="text-lg font-semibold text-blue-800 mb-3">1. Tell Me About Your Scenario (Required)</h2>
+            <p id="rate-qualifier-error" class="text-red-500 text-sm mb-3 hidden">Please fill all three fields before asking a question.</p>
+            <div class="space-y-3">
+                <!-- First-Time Homebuyer -->
+                <div class="flex flex-col">
+                    <label class="font-medium text-gray-700">First-Time Homebuyer?</label>
+                    <select id="rate-ftb" required onchange="checkQualifiers('rate')" class="p-2 border rounded-lg bg-white">
+                        <option value="">-- Select --</option>
+                        <option value="Yes">Yes</option>
+                        <option value="No">No</option>
+                    </select>
+                </div>
+                <!-- Occupancy -->
+                <div class="flex flex-col">
+                    <label class="font-medium text-gray-700">Subject Property Occupancy:</label>
+                    <select id="rate-occupancy" required onchange="checkQualifiers('rate')" class="p-2 border rounded-lg bg-white">
+                        <option value="">-- Select --</option>
+                        <option value="Primary Residence">Primary Residence</option>
+                        <option value="Second Home">Second Home</option>
+                        <option value="Investment Property">Investment Property</option>
+                    </select>
+                </div>
+                <!-- Purpose -->
+                <div class="flex flex-col">
+                    <label class="font-medium text-gray-700">Transaction Purpose:</label>
+                    <select id="rate-purpose" required onchange="checkQualifiers('rate')" class="p-2 border rounded-lg bg-white">
+                        <option value="">-- Select --</option>
+                        <option value="Purchase">Purchase</option>
+                        <option value="Refinance">Refinance</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <h2 class="text-lg font-semibold text-gray-700 mb-3">2. Rate Expectation Prompts</h2>
+            <p class="text-sm text-gray-500 mb-3">
+                Questions here will focus on finding the **current average interest rates** and **LLPA fee expectations**.
+            </p>
+            <div class="flex flex-wrap gap-2">
+                <button class="rate-prompt-btn text-sm bg-red-100 text-red-700 py-2 px-3 rounded-full hover:bg-red-200 transition" data-prompt="What is the average 30-year fixed rate for a borrower with a 740+ credit score?">
+                    30-Yr Rate (High FICO)?
+                </button>
+                <button class="rate-prompt-btn text-sm bg-red-100 text-red-700 py-2 px-3 rounded-full hover:bg-red-200 transition" data-prompt="What are the current average interest rates for FHA loans?">
+                    Average FHA Rates?
+                </button>
+                <button class="rate-prompt-btn text-sm bg-red-100 text-red-700 py-2 px-3 rounded-full hover:bg-red-200 transition" data-prompt="How do FICO and LTV affect LLPA fees on a conventional loan?">
+                    Conventional LLPA Fees?
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">3. Ask About Rates & Fees</h2>
+            <textarea id="rate-question-input" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 mb-4" placeholder="e.g., What is the current average VA loan rate for a zero-down payment scenario?" disabled></textarea>
+            
+            <button id="ask-rate-button" onclick="askLoanOfficer('rate')" class="w-full btn-primary py-3 rounded-lg font-semibold flex items-center justify-center" disabled>
+                <span id="button-text-rate">Check Rate Expectations</span>
+                <div id="loading-spinner-rate" class="loader ml-3 hidden"></div>
+            </button>
+        </div>
+
+        <!-- Rate Response and Lead Gen Output Card -->
+        <div id="response-card-rate" class="card hidden">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Rate Insight</h2>
+            <div id="response-output-rate" class="text-gray-700 leading-relaxed mb-4 p-3 border border-gray-100 rounded-lg bg-gray-50">
+                <!-- Answer will be inserted here -->
+            </div>
+
+            <div id="sources-output-rate" class="mt-4 pt-4 border-t border-gray-200">
+                <h3 class="text-sm font-semibold text-gray-600 mb-2">Sources (Public Rate Aggregators/Surveys/LLPA Guidelines)</h3>
+                <ul id="source-list-rate" class="list-disc pl-5 text-sm text-blue-700 space-y-1">
+                    <!-- Sources will be inserted here -->
+                </ul>
+                <p id="no-source-text-rate" class="text-sm text-gray-500 hidden">No external sources were needed for this answer.</p>
+            </div>
+
+            <!-- Soft Lead Capture Form -->
+            <div id="lead-form-section-rate" class="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg text-gray-700">
+                <h3 class="text-lg font-bold text-blue-800 mb-3">Ready for a Personalized Quote?</h3>
+                <p class="mb-4 text-sm">Average rates are a starting point. Let's lock in your real rate. I'll reach out!</p>
+                <div class="space-y-3">
+                    <label class="block">Email (Required): <input type="email" id="lead-email-rate" required class="w-full p-2 border rounded-lg"></label>
+                    <label class="block">Name (Optional): <input type="text" id="lead-name-rate" class="w-full p-2 border rounded-lg"></label>
+                    <label class="block">Best time to chat (Optional): <input type="text" id="lead-time-rate" placeholder="e.g., Tuesday evening" class="w-full p-2 border rounded-lg"></label>
+                </div>
+                <button id="submit-lead-btn-rate" onclick="submitLeadForm('rate')" class="w-full bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition duration-300 mt-4">
+                    Send My Details
+                </button>
+                <p id="lead-message-rate" class="text-center text-sm mt-2 hidden"></p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- --- Calculators Tab Content --- -->
+    <div id="calculators" class="tab-content hidden">
+
+        <!-- Mortgage Payment Calculator -->
+        <div class="card mb-6">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Mortgage Payment Calculator (PITI + HOA)</h2>
+            <div class="space-y-3">
+                <label class="block">Loan Principal ($): <input type="number" id="calc-principal" value="300000" min="1" class="w-full p-2 border rounded-lg" oninput="calculatePayment()"></label>
+                <label class="block">Annual Interest Rate (%): <input type="number" id="calc-rate" value="7.0" step="0.01" min="0.01" class="w-full p-2 border rounded-lg" oninput="calculatePayment()"></label>
+                <label class="block">Term (Years): <input type="number" id="calc-term" value="30" min="1" class="w-full p-2 border rounded-lg" oninput="calculatePayment()"></label>
+                <label class="block">Annual Property Taxes ($): <input type="number" id="calc-taxes" value="4800" min="0" class="w-full p-2 border rounded-lg" oninput="calculatePayment()"></label>
+                <label class="block">Annual Insurance ($): <input type="number" id="calc-insurance" value="1200" min="0" class="w-full p-2 border rounded-lg" oninput="calculatePayment()"></label>
+                <label class="block">Monthly HOA Dues ($): <input type="number" id="calc-hoa" value="100" min="0" class="w-full p-2 border rounded-lg" oninput="calculatePayment()"></label>
+            </div>
+            <div class="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg flex justify-between items-center">
+                <div>
+                    <p class="font-bold text-lg text-gray-800">Estimated Monthly Payment:</p>
+                    <p id="payment-result" class="text-2xl font-extrabold text-blue-600">$0.00</p>
+                    <p id="pi-breakdown" class="text-sm text-gray-600 mt-1"></p>
+                </div>
+                <button id="save-payment-btn" onclick="saveCalculation('Payment')" class="bg-gray-300 text-gray-800 py-2 px-4 rounded-lg text-sm hover:bg-gray-400 transition" disabled>
+                    Save
+                </button>
+            </div>
+        </div>
+
+        <!-- Affordability Calculator -->
+        <div class="card mb-6">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Affordability Calculator (Based on DTI)</h2>
+            <div class="space-y-3">
+                <label class="block">Gross Annual Income ($): <input type="number" id="afford-income" value="90000" min="1" class="w-full p-2 border rou
